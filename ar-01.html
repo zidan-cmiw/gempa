@@ -28,10 +28,10 @@
   <a-assets>
     <a-asset-item id="model" src="model/gempa.glb"></a-asset-item>
     <img id="bintang" src="elemen/bintang.png">
-    <img id="materi" src="elemen/materi-01.png">
+    <img id="materi" src="elemen/panel-info-putar.png">
     <img id="soal" src="elemen/soal-01.png">
-    <img id="pA" src="elemen/pilihan-A.png">
-    <img id="pB" src="elemen/pilihan-B.png">
+    <img id="pA" src="elemen/chip-a-putar.png">
+    <img id="pB" src="elemen/chip-b-putar.png">
     <img id="benar" src="elemen/benar.png">
     <img id="salah" src="elemen/salah.png">
   </a-assets>
@@ -46,16 +46,16 @@
                   scale="0.30 0.30 0.30" rotation="0 0 0"></a-gltf-model>
 
     <a-image id="panelMateri" src="#materi" position="0 0.55 0.03"
-             width="0.78" height="0.35"
+             width="0.80" height="0.27"
              material="transparent: true; opacity: 1"
              animation__masuk="property: scale; from: 0.5 0.5 0.5; to: 1 1 1; dur: 500; easing: easeOutBack"></a-image>
 
     <a-image src="#soal" position="0 -0.34 0.03" width="0.62" height="0.16"
              material="transparent: true; opacity: 0.98"></a-image>
 
-    <a-image id="chipA" src="#pA" position="0 -0.50 0.04" width="0.60" height="0.075"
+    <a-image id="chipA" src="#pA" position="0 -0.50 0.04" width="0.62" height="0.056"
              material="transparent: true; opacity: 0.98"></a-image>
-    <a-image id="chipB" src="#pB" position="0 -0.60 0.04" width="0.60" height="0.075"
+    <a-image id="chipB" src="#pB" position="0 -0.60 0.04" width="0.62" height="0.056"
              material="transparent: true; opacity: 0.98"></a-image>
 
     <a-image id="umpanBenar" src="#benar" position="0 -0.55 0.09" width="0.30" height="0.15"
@@ -71,7 +71,7 @@
   const model = document.getElementById("modelnya");
 
   // animasi bawaan GLB (9 detik: sebelum - saat - setelah gempa)
-  model.addEventListener("model-loaded", () => {
+  function mulaiAnimasi() {
     const mesh = model.getObject3D("mesh");
     const anims = (mesh && mesh.animations) ||
       (model.components["gltf-model"] && model.components["gltf-model"].model.animations);
@@ -84,7 +84,10 @@
       mixer.update(Math.min(0.05, (kini - lalu) / 1000));
       lalu = kini;
     });
-  });
+  }
+
+  if (model.getObject3D("mesh")) mulaiAnimasi();
+  else model.addEventListener("model-loaded", mulaiAnimasi);
 
   function pasang() {
     const kanvas = document.querySelector("canvas.a-canvas");
