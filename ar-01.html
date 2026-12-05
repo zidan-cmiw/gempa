@@ -73,13 +73,27 @@
   // animasi bawaan GLB (9 detik: sebelum - saat - setelah gempa)
   function mulaiAnimasi() {
     const mesh = model.getObject3D("mesh");
-    const anims = (mesh && mesh.animations) ||
-      (model.components["gltf-model"] && model.components["gltf-model"].model.animations);
-    if (!anims || !anims.length) { console.warn("tanpa animasi"); return; }
+    if (!mesh) return;
+
+    let anims = mesh.animations;
+    if (!anims || !anims.length) {
+      const comp = model.components["gltf-model"];
+      if (comp && comp.model && comp.model.animations) anims = comp.model.animations;
+    }
+    if (!anims || !anims.length) {
+      console.warn("GLB tanpa animasi terbaca");
+      return;
+    }
+
     const mixer = new THREE.AnimationMixer(mesh);
-    mixer.clipAction(anims[0]).play();
+    const aksi = mixer.clipAction(anims[0]);
+    aksi.setLoop(THREE.LoopRepeat, Infinity);
+    aksi.clampWhenFinished = false;
+    aksi.play();
+    window.__mixer = mixer;
+
     let lalu = performance.now();
-    scene.addEventListener("tick", () => {
+    model.sceneEl.addEventListener("tick", () => {
       const kini = performance.now();
       mixer.update(Math.min(0.05, (kini - lalu) / 1000));
       lalu = kini;
