@@ -7,12 +7,12 @@
 <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <style>
-  html, body { margin:0; height:100%; background:transparent; }
+  html, body { margin:0; height:100%; background:transparent; overflow:hidden; }
   video { position:fixed !important; inset:0; width:100vw; height:100vh; object-fit:cover; z-index:-2; }
   a-scene, canvas.a-canvas { background:transparent !important; }
   #petunjuk { position:fixed; top:10px; left:0; right:0; text-align:center; color:#fff;
-               font-family:"Segoe UI",sans-serif; font-size:13px; z-index:10;
-               text-shadow:0 1px 4px rgba(0,0,0,.7); }
+              font-family:"Segoe UI",sans-serif; font-size:13px; z-index:10;
+              text-shadow:0 1px 4px rgba(0,0,0,.7); }
 </style>
 </head>
 <body>
@@ -29,21 +29,39 @@
     <a-asset-item id="model" src="model/gempa.glb"></a-asset-item>
     <img id="bintang" src="elemen/bintang.png">
     <img id="materi" src="elemen/materi-01.png">
+    <img id="soal" src="elemen/soal-01.png">
+    <img id="pA" src="elemen/pilihan-A.png">
+    <img id="pB" src="elemen/pilihan-B.png">
+    <img id="benar" src="elemen/benar.png">
+    <img id="salah" src="elemen/salah.png">
   </a-assets>
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
   <a-entity mindar-image-target="targetIndex: 0">
-    <a-image src="#bintang" position="0 0.05 -0.10" width="1.15" height="1.15"
+    <a-image src="#bintang" position="0 0.05 -0.10" width="1.2" height="1.2"
              material="transparent: true; opacity: 0.95"></a-image>
 
     <a-gltf-model id="modelnya" src="#model" position="0 -0.02 0"
                   scale="0.30 0.30 0.30" rotation="0 0 0"></a-gltf-model>
 
-    <a-image id="panelMateri" src="#materi" position="0 0.50 0.03"
-             width="0.80" height="0.36"
+    <a-image id="panelMateri" src="#materi" position="0 0.55 0.03"
+             width="0.78" height="0.35"
              material="transparent: true; opacity: 1"
              animation__masuk="property: scale; from: 0.5 0.5 0.5; to: 1 1 1; dur: 500; easing: easeOutBack"></a-image>
+
+    <a-image src="#soal" position="0 -0.34 0.03" width="0.62" height="0.16"
+             material="transparent: true; opacity: 0.98"></a-image>
+
+    <a-image id="chipA" src="#pA" position="0 -0.50 0.04" width="0.60" height="0.075"
+             material="transparent: true; opacity: 0.98"></a-image>
+    <a-image id="chipB" src="#pB" position="0 -0.60 0.04" width="0.60" height="0.075"
+             material="transparent: true; opacity: 0.98"></a-image>
+
+    <a-image id="umpanBenar" src="#benar" position="0 -0.55 0.09" width="0.30" height="0.15"
+             visible="false" material="transparent: true"></a-image>
+    <a-image id="umpanSalah" src="#salah" position="0 -0.55 0.09" width="0.30" height="0.15"
+             visible="false" material="transparent: true"></a-image>
   </a-entity>
 </a-scene>
 
@@ -52,14 +70,16 @@
   const scene = document.querySelector("a-scene");
   const model = document.getElementById("modelnya");
 
-  // menjalankan animasi 9 detik bawaan GLB (Sebelum - Saat - Setelah Gempa)
+  // animasi bawaan GLB (9 detik: sebelum - saat - setelah gempa)
   model.addEventListener("model-loaded", () => {
     const mesh = model.getObject3D("mesh");
-    if (!mesh || !mesh.animations || !mesh.animations.length) return;
+    const anims = (mesh && mesh.animations) ||
+      (model.components["gltf-model"] && model.components["gltf-model"].model.animations);
+    if (!anims || !anims.length) { console.warn("tanpa animasi"); return; }
     const mixer = new THREE.AnimationMixer(mesh);
-    mixer.clipAction(mesh.animations[0]).play();
+    mixer.clipAction(anims[0]).play();
     let lalu = performance.now();
-    model.sceneEl.addEventListener("tick", () => {
+    scene.addEventListener("tick", () => {
       const kini = performance.now();
       mixer.update(Math.min(0.05, (kini - lalu) / 1000));
       lalu = kini;
@@ -68,15 +88,21 @@
 
   function pasang() {
     const kanvas = document.querySelector("canvas.a-canvas");
-    if (!kanvas || !model) { setTimeout(pasang, 400); return; }
+    if (!kanvas) { setTimeout(pasang, 400); return; }
 
-    let x0 = 0, putarY = 0, skala = 0.30, jarak0 = 0;
+    let x0 = 0, y0 = 0, putarY = 0, skala = 0.30, jarak0 = 0;
     const jarak = (e) => e.touches.length < 2 ? 0 :
       Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
                  e.touches[0].clientY - e.touches[1].clientY);
 
+    function jawab(kiri) {
+      const benar = !kiri;            // B = kanan = jawaban benar
+      document.getElementById("umpanBenar").setAttribute("visible", benar);
+      document.getElementById("umpanSalah").setAttribute("visible", !benar);
+    }
+
     kanvas.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 1) x0 = e.touches[0].clientX;
+      if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
       jarak0 = jarak(e);
     }, { passive: true });
 
@@ -94,6 +120,13 @@
         }
         jarak0 = j;
       }
+    }, { passive: true });
+
+    kanvas.addEventListener("touchend", (e) => {
+      if (!e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      const dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
+      if (dx < 18 && dy < 18) jawab(t.clientX < window.innerWidth / 2);
     }, { passive: true });
   }
 
