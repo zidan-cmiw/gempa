@@ -136,5 +136,44 @@
   if (scene.hasLoaded) pasang(); else scene.addEventListener("loaded", pasang);
 })();
 </script>
+
+<div id="debug" style="position:fixed;left:6px;top:38px;z-index:50;max-width:92vw;
+     font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.65);padding:7px 9px;
+     border-radius:8px;white-space:pre-wrap;display:none;"></div>
+<script>
+(function () {
+  const kotak = document.getElementById("debug");
+  const baris = [];
+  function tulis(t) {
+    baris.push(t);
+    if (baris.length > 6) baris.shift();
+    kotak.style.display = "block";
+    kotak.textContent = baris.join("\n");
+  }
+
+  window.addEventListener("error", (e) => tulis("ERROR: " + (e.message || e.type)));
+  window.addEventListener("unhandledrejection", (e) => tulis("REJECT: " + e.reason));
+
+  const scene = document.querySelector("a-scene");
+  scene.addEventListener("loaded", () => tulis("scene: siap"));
+
+  const model = document.getElementById("modelnya");
+  model.addEventListener("model-loaded", () => {
+    const m = model.getObject3D("mesh");
+    const n = (m && m.animations) ? m.animations.length : 0;
+    tulis("model: termuat, animasi=" + n);
+  });
+  model.addEventListener("model-error", () => tulis("model: GAGAL dimuat"));
+
+  const target = document.querySelector("[mindar-image-target]");
+  target.addEventListener("targetFound", () => tulis("kartu: TERDETEKSI"));
+  target.addEventListener("targetLost", () => tulis("kartu: hilang"));
+
+  navigator.mediaDevices && navigator.mediaDevices.getUserMedia({ video: true })
+    .then((s) => { s.getTracks().forEach((t) => t.stop()); tulis("kamera: diizinkan"); })
+    .catch((e) => tulis("kamera: DITOLAK (" + e.name + ")"));
+})();
+</script>
+
 </body>
 </html>
