@@ -10,13 +10,17 @@
   html, body { margin:0; height:100%; background:transparent; overflow:hidden; }
   video { position:fixed !important; inset:0; width:100vw; height:100vh; object-fit:cover; z-index:-2; }
   a-scene, canvas.a-canvas { background:transparent !important; }
-  #petunjuk { position:fixed; top:10px; left:0; right:0; text-align:center; color:#fff;
-              font-family:"Segoe UI",sans-serif; font-size:13px; z-index:10;
-              text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  #petunjuk { position:fixed; top:8px; left:0; right:0; text-align:center; color:#fff;
+              font-family:"Segoe UI",sans-serif; font-size:12px; z-index:9;
+              text-shadow:0 1px 4px rgba(0,0,0,.75); }
+  #debug { position:fixed; left:6px; top:32px; z-index:50; max-width:92vw;
+           font:10px/1.3 monospace; color:#fff; background:rgba(0,0,0,.6);
+           padding:5px 7px; border-radius:7px; white-space:pre-wrap; display:none; }
 </style>
 </head>
 <body>
 <div id="petunjuk">Arahkan kamera ke kartu Gempa Bumi</div>
+<div id="debug"></div>
 
 <a-scene mindar-image="imageTargetSrc: targets/card-01.mind; autoStart: true;
                        uiLoading: no; uiScanning: no; uiError: no;
@@ -28,95 +32,176 @@
   <a-assets>
     <a-asset-item id="model" src="model/gempa.glb"></a-asset-item>
     <img id="bintang" src="elemen/bintang.png">
-    <img id="materi" src="elemen/panel-info-putar.png">
+    <img id="panelInfo" src="elemen/panel-info-putar.png">
+    <img id="btnSim" src="elemen/tombol-simulasi.png">
+    <img id="btnKuis" src="elemen/tombol-kuis.png">
     <img id="soal" src="elemen/soal-01.png">
-    <img id="pA" src="elemen/chip-a-putar.png">
-    <img id="pB" src="elemen/chip-b-putar.png">
-    <img id="benar" src="elemen/benar.png">
-    <img id="salah" src="elemen/salah.png">
+    <img id="chipA" src="elemen/chip-a-putar.png">
+    <img id="chipB" src="elemen/chip-b-putar.png">
+    <img id="imgBenar" src="elemen/benar.png">
+    <img id="imgSalah" src="elemen/salah.png">
   </a-assets>
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-  <a-entity mindar-image-target="targetIndex: 0">
-    <a-image src="#bintang" position="0 0.05 -0.10" width="1.2" height="1.2"
+  <a-entity id="induk" mindar-image-target="targetIndex: 0">
+    <a-image src="#bintang" position="0 0.05 -0.12" width="1.25" height="1.25"
              material="transparent: true; opacity: 0.95"></a-image>
 
-    <a-gltf-model id="modelnya" src="#model" position="0 -0.02 0"
-                  scale="0.30 0.30 0.30" rotation="0 0 0"></a-gltf-model>
+    <a-gltf-model id="modelnya" src="#model" position="0 -0.05 0"
+                  scale="0.30 0.30 0.30"></a-gltf-model>
 
-    <a-image id="panelMateri" src="#materi" position="0 0.55 0.03"
-             width="0.80" height="0.27"
-             material="transparent: true; opacity: 1"
-             animation__masuk="property: scale; from: 0.5 0.5 0.5; to: 1 1 1; dur: 500; easing: easeOutBack"></a-image>
+    <a-image id="panelInfo" src="#panelInfo" position="0 0.56 0.03"
+             width="0.72" height="0.245" visible="false"
+             material="transparent: true; opacity: 1"></a-image>
 
-    <a-image src="#soal" position="0 -0.34 0.03" width="0.62" height="0.16"
+    <a-image id="btnSim" class="ketuk" position="-0.19 0.28 0.04"
+             width="0.30" height="0.16" src="#btnSim"
+             material="transparent: true; opacity: 1"></a-image>
+    <a-image id="btnKuis" class="ketuk" position="0.19 0.28 0.04"
+             width="0.30" height="0.16" src="#btnKuis"
+             material="transparent: true; opacity: 1"></a-image>
+
+    <a-image id="soal" position="0 -0.30 0.05" width="0.66" height="0.17"
+             src="#soal" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
 
-    <a-image id="chipA" src="#pA" position="0 -0.50 0.04" width="0.62" height="0.056"
+    <a-image id="chipA" class="ketuk" position="0 -0.46 0.05" width="0.62" height="0.055"
+             src="#chipA" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
-    <a-image id="chipB" src="#pB" position="0 -0.60 0.04" width="0.62" height="0.056"
+    <a-image id="chipB" class="ketuk" position="0 -0.56 0.05" width="0.62" height="0.055"
+             src="#chipB" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
 
-    <a-image id="umpanBenar" src="#benar" position="0 -0.55 0.09" width="0.30" height="0.15"
-             visible="false" material="transparent: true"></a-image>
-    <a-image id="umpanSalah" src="#salah" position="0 -0.55 0.09" width="0.30" height="0.15"
-             visible="false" material="transparent: true"></a-image>
+    <a-image id="umpanBenar" src="#imgBenar" position="0 -0.40 0.10"
+             width="0.26" height="0.13" visible="false"
+             material="transparent: true"></a-image>
+    <a-image id="umpanSalah" src="#imgSalah" position="0 -0.40 0.10"
+             width="0.26" height="0.13" visible="false"
+             material="transparent: true"></a-image>
   </a-entity>
 </a-scene>
 
 <script>
 (function () {
+  "use strict";
+
+  const kotak = document.getElementById("debug");
+  const baris = [];
+  function log(t) {
+    baris.push(t);
+    while (baris.length > 5) baris.shift();
+    kotak.style.display = "block";
+    kotak.textContent = baris.join("\n");
+  }
+  window.addEventListener("error", (e) => log("ERR: " + (e.message || e.type)));
+
   const scene = document.querySelector("a-scene");
   const model = document.getElementById("modelnya");
+  const induk = document.getElementById("induk");
 
-  // animasi bawaan GLB (9 detik: sebelum - saat - setelah gempa)
-  function mulaiAnimasi() {
+  const el = (id) => document.getElementById(id);
+  let mixer = null, aksi = null, mulaiGetar = 0, sedangGetar = false;
+
+  /* ---------- animasi ---------- */
+  function cariAnimasi() {
     const mesh = model.getObject3D("mesh");
-    if (!mesh) return;
-
-    let anims = mesh.animations;
+    let anims = mesh && mesh.animations;
     if (!anims || !anims.length) {
-      const comp = model.components["gltf-model"];
-      if (comp && comp.model && comp.model.animations) anims = comp.model.animations;
+      const c = model.components["gltf-model"];
+      if (c && c.model && c.model.animations) anims = c.model.animations;
     }
-    if (!anims || !anims.length) {
-      console.warn("GLB tanpa animasi terbaca");
-      return;
-    }
-
-    const mixer = new THREE.AnimationMixer(mesh);
-    const aksi = mixer.clipAction(anims[0]);
-    aksi.setLoop(THREE.LoopRepeat, Infinity);
-    aksi.clampWhenFinished = false;
-    aksi.play();
-    window.__mixer = mixer;
-
-    let lalu = performance.now();
-    model.sceneEl.addEventListener("tick", () => {
-      const kini = performance.now();
-      mixer.update(Math.min(0.05, (kini - lalu) / 1000));
-      lalu = kini;
-    });
+    return { mesh, anims };
   }
 
-  if (model.getObject3D("mesh")) mulaiAnimasi();
-  else model.addEventListener("model-loaded", mulaiAnimasi);
+  function siapkanAnimasi() {
+    const { mesh, anims } = cariAnimasi();
+    if (!mesh) return;
+    if (!anims || !anims.length) { log("model: animasi=0"); return; }
+    mixer = new THREE.AnimationMixer(mesh);
+    aksi = mixer.clipAction(anims[0]);
+    aksi.setLoop(THREE.LoopRepeat, Infinity);
+    aksi.play();
+    log("model: animasi=" + anims.length);
+  }
 
-  function pasang() {
+  /* getaran cadangan: selalu terlihat walau klip GLB gagal */
+  let lalu = performance.now();
+  scene.addEventListener("tick", () => {
+    const kini = performance.now();
+    const dt = Math.min(0.05, (kini - lalu) / 1000);
+    lalu = kini;
+
+    if (mixer) mixer.update(dt);
+
+    if (sedangGetar) {
+      const t = (kini - mulaiGetar) / 1000;
+      if (t > 9) {
+        sedangGetar = false;
+        induk.setAttribute("rotation", "0 0 0");
+        induk.setAttribute("position", "0 0 0");
+      } else {
+        const hebat = Math.max(0, Math.sin((t / 9) * Math.PI));
+        induk.setAttribute("rotation", "0 0 " + (Math.sin(kini / 55) * 1.6 * hebat));
+        induk.setAttribute("position", (Math.sin(kini / 40) * 0.012 * hebat) + " " +
+                          (Math.cos(kini / 47) * 0.010 * hebat) + " 0");
+      }
+    }
+  }, false);
+
+  /* ---------- tombol ---------- */
+  function mulaiSimulasi() {
+    el("btnSim").setAttribute("visible", false);
+    el("btnKuis").setAttribute("visible", false);
+    el("panelInfo").setAttribute("visible", true);
+    el("soal").setAttribute("visible", false);
+    el("chipA").setAttribute("visible", false);
+    el("chipB").setAttribute("visible", false);
+    el("umpanBenar").setAttribute("visible", false);
+    el("umpanSalah").setAttribute("visible", false);
+    mulaiGetar = performance.now();
+    sedangGetar = true;
+    if (aksi) aksi.reset().play();
+    log("mode: simulasi");
+  }
+
+  function bukaKuis() {
+    el("btnSim").setAttribute("visible", false);
+    el("btnKuis").setAttribute("visible", false);
+    el("panelInfo").setAttribute("visible", false);
+    el("soal").setAttribute("visible", true);
+    el("chipA").setAttribute("visible", true);
+    el("chipB").setAttribute("visible", true);
+    el("umpanBenar").setAttribute("visible", false);
+    el("umpanSalah").setAttribute("visible", false);
+    sedangGetar = false;
+    log("mode: kuis");
+  }
+
+  function jawab(benar) {
+    el("umpanBenar").setAttribute("visible", benar);
+    el("umpanSalah").setAttribute("visible", !benar);
+    log(benar ? "jawaban: BENAR" : "jawaban: SALAH");
+  }
+
+  function tindakan(id) {
+    if (id === "btnSim") mulaiSimulasi();
+    else if (id === "btnKuis") bukaKuis();
+    else if (id === "chipA") jawab(false);   // Belari menuju lift = salah
+    else if (id === "chipB") jawab(true);    // Berlindung di bawah meja = benar
+  }
+
+  /* ---------- ketukan memakai raycaster ---------- */
+  function pasangKetuk() {
     const kanvas = document.querySelector("canvas.a-canvas");
-    if (!kanvas) { setTimeout(pasang, 400); return; }
+    const kameraEl = document.querySelector("a-camera");
+    if (!kanvas || !kameraEl) { setTimeout(pasangKetuk, 400); return; }
+    const kamera = kameraEl.components.camera.camera;
 
     let x0 = 0, y0 = 0, putarY = 0, skala = 0.30, jarak0 = 0;
     const jarak = (e) => e.touches.length < 2 ? 0 :
       Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
                  e.touches[0].clientY - e.touches[1].clientY);
-
-    function jawab(kiri) {
-      const benar = !kiri;            // B = kanan = jawaban benar
-      document.getElementById("umpanBenar").setAttribute("visible", benar);
-      document.getElementById("umpanSalah").setAttribute("visible", !benar);
-    }
 
     kanvas.addEventListener("touchstart", (e) => {
       if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
@@ -132,7 +217,7 @@
       } else if (e.touches.length === 2) {
         const j = jarak(e);
         if (jarak0 > 0) {
-          skala = Math.min(0.7, Math.max(0.12, skala * (j / jarak0)));
+          skala = Math.min(0.75, Math.max(0.12, skala * (j / jarak0)));
           model.setAttribute("scale", skala + " " + skala + " " + skala);
         }
         jarak0 = j;
@@ -143,51 +228,40 @@
       if (!e.changedTouches.length) return;
       const t = e.changedTouches[0];
       const dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
-      if (dx < 18 && dy < 18) jawab(t.clientX < window.innerWidth / 2);
+      if (dx > 16 || dy > 16) return;      // geseran, bukan ketukan
+
+      const ndc = new THREE.Vector2(
+        (t.clientX / window.innerWidth) * 2 - 1,
+        -(t.clientY / window.innerHeight) * 2 + 1);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(ndc, kamera);
+
+      const calon = ["btnSim", "btnKuis", "chipA", "chipB"]
+        .map((id) => el(id))
+        .filter((o) => o && o.getAttribute("visible") !== false)
+        .map((o) => o.getObject3D("mesh"))
+        .filter(Boolean);
+
+      const kena = ray.intersectObjects(calon, true);
+      if (!kena.length) { log("ketuk: kosong"); return; }
+
+      let obj = kena[0].object;
+      while (obj && !obj.el) obj = obj.parent;
+      if (obj && obj.el && obj.el.id) tindakan(obj.el.id);
     }, { passive: true });
   }
 
-  if (scene.hasLoaded) pasang(); else scene.addEventListener("loaded", pasang);
-})();
-</script>
-
-<div id="debug" style="position:fixed;left:6px;top:38px;z-index:50;max-width:92vw;
-     font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.65);padding:7px 9px;
-     border-radius:8px;white-space:pre-wrap;display:none;"></div>
-<script>
-(function () {
-  const kotak = document.getElementById("debug");
-  const baris = [];
-  function tulis(t) {
-    baris.push(t);
-    if (baris.length > 6) baris.shift();
-    kotak.style.display = "block";
-    kotak.textContent = baris.join("\n");
-  }
-
-  window.addEventListener("error", (e) => tulis("ERROR: " + (e.message || e.type)));
-  window.addEventListener("unhandledrejection", (e) => tulis("REJECT: " + e.reason));
-
-  const scene = document.querySelector("a-scene");
-  scene.addEventListener("loaded", () => tulis("scene: siap"));
-
-  const model = document.getElementById("modelnya");
-  model.addEventListener("model-loaded", () => {
-    const m = model.getObject3D("mesh");
-    const n = (m && m.animations) ? m.animations.length : 0;
-    tulis("model: termuat, animasi=" + n);
+  scene.addEventListener("loaded", () => {
+    log("scene: siap");
+    pasangKetuk();
   });
-  model.addEventListener("model-error", () => tulis("model: GAGAL dimuat"));
 
-  const target = document.querySelector("[mindar-image-target]");
-  target.addEventListener("targetFound", () => tulis("kartu: TERDETEKSI"));
-  target.addEventListener("targetLost", () => tulis("kartu: hilang"));
+  if (model.getObject3D("mesh")) siapkanAnimasi();
+  else model.addEventListener("model-loaded", () => { siapkanAnimasi(); log("model: termuat"); });
 
-  navigator.mediaDevices && navigator.mediaDevices.getUserMedia({ video: true })
-    .then((s) => { s.getTracks().forEach((t) => t.stop()); tulis("kamera: diizinkan"); })
-    .catch((e) => tulis("kamera: DITOLAK (" + e.name + ")"));
+  induk.addEventListener("targetFound", () => log("kartu: TERDETEKSI"));
+  induk.addEventListener("targetLost", () => log("kartu: hilang"));
 })();
 </script>
-
 </body>
 </html>
