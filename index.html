@@ -31,52 +31,52 @@
 
   <a-assets>
     <a-asset-item id="model" src="model/gempa.glb"></a-asset-item>
-    <img id="bintang" src="elemen/bintang.png">
-    <img id="panelInfo" src="elemen/panel-info-putar.png">
-    <img id="btnSim" src="elemen/tombol-simulasi.png">
-    <img id="btnKuis" src="elemen/tombol-kuis.png">
-    <img id="soal" src="elemen/soal-01.png">
-    <img id="chipA" src="elemen/chip-a-putar.png">
-    <img id="chipB" src="elemen/chip-b-putar.png">
-    <img id="imgBenar" src="elemen/benar.png">
-    <img id="imgSalah" src="elemen/salah.png">
+    <img id="aBintang" src="elemen/bintang.png">
+    <img id="aPanelInfo" src="elemen/panel-info-putar.png">
+    <img id="aBtnSim" src="elemen/tombol-simulasi.png">
+    <img id="aBtnKuis" src="elemen/tombol-kuis.png">
+    <img id="aSoal" src="elemen/soal-01.png">
+    <img id="aChipA" src="elemen/chip-a-putar.png">
+    <img id="aChipB" src="elemen/chip-b-putar.png">
+    <img id="aBenar" src="elemen/benar.png">
+    <img id="aSalah" src="elemen/salah.png">
   </a-assets>
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
   <a-entity id="induk" mindar-image-target="targetIndex: 0">
-    <a-image src="#bintang" position="0 0.05 -0.12" width="1.25" height="1.25"
+    <a-image src="#aBintang" position="0 0.05 -0.12" width="1.25" height="1.25"
              material="transparent: true; opacity: 0.95"></a-image>
 
     <a-gltf-model id="modelnya" src="#model" position="0 0 0"
                   scale="0.3 0.3 0.3"></a-gltf-model>
 
-    <a-image id="panelInfo" src="#panelInfo" position="0 0.60 0.06"
+    <a-image id="panelInfo" src="#aPanelInfo" position="0 0.60 0.06"
              width="0.66" height="0.225" visible="false"
              material="transparent: true; opacity: 1"></a-image>
 
     <a-image id="btnSim" class="ketuk" position="-0.20 0.60 0.06"
-             width="0.32" height="0.17" src="#btnSim"
+             width="0.32" height="0.17" src="#aBtnSim"
              material="transparent: true; opacity: 1"></a-image>
     <a-image id="btnKuis" class="ketuk" position="0.20 0.60 0.06"
-             width="0.32" height="0.17" src="#btnKuis"
+             width="0.32" height="0.17" src="#aBtnKuis"
              material="transparent: true; opacity: 1"></a-image>
 
     <a-image id="soal" position="0 -0.42 0.06" width="0.66" height="0.17"
-             src="#soal" visible="false"
+             src="#aSoal" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
 
     <a-image id="chipA" class="ketuk" position="0 -0.58 0.06" width="0.62" height="0.055"
-             src="#chipA" visible="false"
+             src="#aChipA" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
     <a-image id="chipB" class="ketuk" position="0 -0.68 0.06" width="0.62" height="0.055"
-             src="#chipB" visible="false"
+             src="#aChipB" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
 
-    <a-image id="umpanBenar" src="#imgBenar" position="0 -0.50 0.12"
+    <a-image id="umpanBenar" src="#aBenar" position="0 -0.50 0.12"
              width="0.26" height="0.13" visible="false"
              material="transparent: true"></a-image>
-    <a-image id="umpanSalah" src="#imgSalah" position="0 -0.50 0.12"
+    <a-image id="umpanSalah" src="#aSalah" position="0 -0.50 0.12"
              width="0.26" height="0.13" visible="false"
              material="transparent: true"></a-image>
   </a-entity>
