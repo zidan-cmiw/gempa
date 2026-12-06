@@ -48,35 +48,35 @@
     <a-image src="#bintang" position="0 0.05 -0.12" width="1.25" height="1.25"
              material="transparent: true; opacity: 0.95"></a-image>
 
-    <a-gltf-model id="modelnya" src="#model" position="0 -0.05 0"
-                  scale="0.30 0.30 0.30"></a-gltf-model>
+    <a-gltf-model id="modelnya" src="#model" position="0 0 0"
+                  scale="0.3 0.3 0.3"></a-gltf-model>
 
-    <a-image id="panelInfo" src="#panelInfo" position="0 0.56 0.03"
-             width="0.72" height="0.245" visible="false"
+    <a-image id="panelInfo" src="#panelInfo" position="0 0.60 0.06"
+             width="0.66" height="0.225" visible="false"
              material="transparent: true; opacity: 1"></a-image>
 
-    <a-image id="btnSim" class="ketuk" position="-0.19 0.28 0.04"
-             width="0.30" height="0.16" src="#btnSim"
+    <a-image id="btnSim" class="ketuk" position="-0.20 0.60 0.06"
+             width="0.32" height="0.17" src="#btnSim"
              material="transparent: true; opacity: 1"></a-image>
-    <a-image id="btnKuis" class="ketuk" position="0.19 0.28 0.04"
-             width="0.30" height="0.16" src="#btnKuis"
+    <a-image id="btnKuis" class="ketuk" position="0.20 0.60 0.06"
+             width="0.32" height="0.17" src="#btnKuis"
              material="transparent: true; opacity: 1"></a-image>
 
-    <a-image id="soal" position="0 -0.30 0.05" width="0.66" height="0.17"
+    <a-image id="soal" position="0 -0.42 0.06" width="0.66" height="0.17"
              src="#soal" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
 
-    <a-image id="chipA" class="ketuk" position="0 -0.46 0.05" width="0.62" height="0.055"
+    <a-image id="chipA" class="ketuk" position="0 -0.58 0.06" width="0.62" height="0.055"
              src="#chipA" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
-    <a-image id="chipB" class="ketuk" position="0 -0.56 0.05" width="0.62" height="0.055"
+    <a-image id="chipB" class="ketuk" position="0 -0.68 0.06" width="0.62" height="0.055"
              src="#chipB" visible="false"
              material="transparent: true; opacity: 0.98"></a-image>
 
-    <a-image id="umpanBenar" src="#imgBenar" position="0 -0.40 0.10"
+    <a-image id="umpanBenar" src="#imgBenar" position="0 -0.50 0.12"
              width="0.26" height="0.13" visible="false"
              material="transparent: true"></a-image>
-    <a-image id="umpanSalah" src="#imgSalah" position="0 -0.40 0.10"
+    <a-image id="umpanSalah" src="#imgSalah" position="0 -0.50 0.12"
              width="0.26" height="0.13" visible="false"
              material="transparent: true"></a-image>
   </a-entity>
@@ -114,9 +114,22 @@
     return { mesh, anims };
   }
 
+  function sesuaikanUkuran(mesh) {
+    // ukuran asli GLB tidak diketahui -> hitung, lalu normalkan tinggi ~0.40 satuan
+    const kotak = new THREE.Box3().setFromObject(mesh);
+    const ukuran = new THREE.Vector3();
+    kotak.getSize(ukuran);
+    const terbesar = Math.max(ukuran.x, ukuran.y, ukuran.z) || 1;
+    const skala = 0.40 / terbesar;
+    model.setAttribute("scale", skala + " " + skala + " " + skala);
+    log("ukuran: " + ukuran.x.toFixed(2) + " x " + ukuran.y.toFixed(2) +
+        " -> skala " + skala.toFixed(3));
+  }
+
   function siapkanAnimasi() {
     const { mesh, anims } = cariAnimasi();
     if (!mesh) return;
+    sesuaikanUkuran(mesh);
     if (!anims || !anims.length) { log("model: animasi=0"); return; }
     mixer = new THREE.AnimationMixer(mesh);
     aksi = mixer.clipAction(anims[0]);
